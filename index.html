@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Stranger Chat</title>
+</head>
+<body>
+
+<header class="top">
+  <span class="logo">Stranger Chat</span>
+  <span id="topInfo" class="topInfo"></span>
+</header>
+
+<div class="layout">
+<main class="wrap">
+
+  <!-- SETUP: Guest / Login / Sign up (chhota box) -->
+  <section id="s-setup" class="screen card authCard">
+    <div class="tabs">
+      <button class="tab on" data-auth-tab="guest">Guest</button>
+      <button class="tab" data-auth-tab="login">Login</button>
+      <button class="tab" data-auth-tab="signup">Sign up</button>
+    </div>
+
+    <!-- GUEST -->
+    <div id="tab-guest" class="pad">
+      <label class="lbl" for="suUser" style="margin-top:0">Username</label>
+      <input id="suUser" maxlength="20" autocomplete="off" placeholder="e.g. night_owl_23">
+
+      <label class="lbl" for="suBio">Bio <span class="muted">(optional)</span></label>
+      <textarea id="suBio" maxlength="200" rows="2" placeholder="Write something about yourself"></textarea>
+
+      <label class="check">
+        <input type="checkbox" id="suAge"> I am 18 years old or older
+      </label>
+
+      <div class="muted small mt">By continuing you agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a>, <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/rules.html" target="_blank" rel="noopener">Rules</a>.</div>
+      <div class="row"><button id="suBtn">Start chatting</button></div>
+      <div id="suMsg" class="note hidden"></div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="tab-login" class="pad hidden">
+      <label class="lbl" for="liUser" style="margin-top:0">Username</label>
+      <input id="liUser" maxlength="20" autocomplete="username">
+      <label class="lbl" for="liPass">Password</label>
+      <input id="liPass" type="password" autocomplete="current-password">
+      <div class="row"><button id="liBtn">Login</button></div>
+      <div id="liMsg" class="note hidden"></div>
+    </div>
+
+    <!-- SIGN UP -->
+    <div id="tab-signup" class="pad hidden">
+      <label class="lbl" for="snUser" style="margin-top:0">Username</label>
+      <input id="snUser" maxlength="20" autocomplete="off" placeholder="e.g. night_owl_23">
+
+      <label class="lbl" for="snEmail">Email</label>
+      <input id="snEmail" type="email" autocomplete="email" placeholder="you@example.com">
+
+      <label class="lbl" for="snPass1">Password (at least 8 characters)</label>
+      <input id="snPass1" type="password" autocomplete="new-password">
+      <label class="lbl" for="snPass2">Confirm password</label>
+      <input id="snPass2" type="password" autocomplete="new-password">
+
+      <label class="lbl" for="snBio">Bio <span class="muted">(optional)</span></label>
+      <textarea id="snBio" maxlength="200" rows="2" placeholder="Write something about yourself"></textarea>
+
+      <label class="check">
+        <input type="checkbox" id="snAge"> I am 18 years old or older
+      </label>
+
+      <div class="muted small mt">By creating an account you agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a>, <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/rules.html" target="_blank" rel="noopener">Rules</a>.</div>
+      <div class="row"><button id="snBtn">Create account</button></div>
+      <div id="snMsg" class="note hidden"></div>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="s-lobby" class="screen card">
+    <div class="bar">
+      <span>Hi, <span id="lbUser"></span></span>
+      <span><span id="lbFlag"></span> <span id="lbCountry" class="muted"></span></span>
+    </div>
+    <div class="subbar">
+      <span class="subLabel">Open chats:</span>
+      <button data-open-room="1">General</button>
+      <button data-open-room="2">International</button>
+      <button data-open-room="3">Pakistani</button>
+    </div>
+    <div class="pad">
+      <div id="lbAcc" class="muted small" style="margin-bottom:12px"></div>
+      <div id="lbThanks" class="thanks hidden"></div>
+      <div class="lbl" style="margin-top:0">Your bio</div>
+      <textarea id="lbBio" maxlength="200" rows="2" placeholder="Write something about yourself"></textarea>
+      <div class="row start"><button class="light" id="lbSaveBio">Save bio</button></div>
+
+      <div class="row start mt">
+        <button class="light" id="lbSettings">Settings</button>
+        <button class="light" id="lbBugReport">🐞 Report a bug</button>
+        <button class="light" id="lbBugResolver">✅ Bug Resolver</button>
+        <button class="light hidden" id="lbAdmin">Admin panel</button>
+        <button class="light" id="lbLogout">Logout</button>
+      </div>
+      <div class="muted small">Leaving ends this guest identity and it cannot be recovered.</div>
+    </div>
+  </section>
+
+  <!-- GROUP ROOMS -->
+  <section id="s-room" class="screen card">
+    <div class="bar">
+      <span id="rmName"></span>
+      <span class="row" style="margin-top:0">
+        <button class="light hidden" id="rmBlock">Block</button>
+        <button class="light" id="rmSettings">Settings</button>
+        <button class="light" id="rmBack">Back to lobby</button>
+      </span>
+    </div>
+    <div class="subbar">
+      <span class="subLabel">Rooms:</span>
+      <span id="rmTabs" class="tabsInline"></span>
+    </div>
+    <div id="rmBody" class="chatBox"></div>
+    <div id="rmTyping" class="typing"></div>
+    <div id="rmReply" class="replyBar hidden"><span id="rmReplyText"></span><button class="light" id="rmReplyX" title="Cancel reply">✕</button></div>
+    <div class="inputRow">
+      <input id="rmInput" maxlength="300" autocomplete="off" placeholder="Type a message...">
+      <button id="rmSend">Send</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="s-settings" class="screen card">
+    <div class="bar">
+      <span>Settings</span>
+      <button class="light" id="stBack">Back</button>
+    </div>
+    <div class="tabs stTabs" role="tablist">
+      <button class="tab on" data-st-tab="profile">Profile</button>
+      <button class="tab" data-st-tab="prefs">Preferences</button>
+      <button class="tab" data-st-tab="account">Account</button>
+      <button class="tab" data-st-tab="data">Data &amp; privacy</button>
+    </div>
+    <div class="pad stBody">
+
+      <!-- PROFILE -->
+      <div class="stPane" data-st-pane="profile">
+        <div class="setGroup">
+          <div class="sec">Username</div>
+          <div class="inline">
+            <input id="stUser" maxlength="20" autocomplete="off" placeholder="New username" aria-label="New username">
+            <button id="stSaveUser">Save</button>
+          </div>
+          <div id="stUserMsg" class="note hidden"></div>
+          <div class="muted small">Letters a-z, numbers and _ only (3 to 20 characters). Your new name shows in all rooms immediately.</div>
+        </div>
+
+        <div class="setGroup">
+          <div class="sec">Appearance</div>
+          <div class="lbl" style="margin-top:0">Name color</div>
+          <div id="stColors" class="swatches"></div>
+          <div class="lbl">Message font</div>
+          <select id="stFont" aria-label="Message font"></select>
+          <div class="muted small">Applies to your username and all your messages, including old ones.</div>
+          <div id="stPreview" class="preview"></div>
+          <label class="check"><input type="checkbox" id="stFlag"> Show my country flag</label>
+          <div class="row start"><button id="stSaveApp">Save appearance</button><button class="light" id="stReset">Reset &amp; save</button></div>
+          <div id="stAppMsg" class="note hidden"></div>
+        </div>
+      </div>
+
+      <!-- PREFERENCES (this device) -->
+      <div class="stPane hidden" data-st-pane="prefs">
+        <div class="setGroup">
+          <div class="sec">This device</div>
+          <div class="muted small">These options are saved on this device only.</div>
+          <label class="check"><input type="checkbox" id="stTime"> Show message time</label>
+          <label class="check"><input type="checkbox" id="stCompact"> Compact messages (smaller bubbles)</label>
+          <label class="check"><input type="checkbox" id="stSound"> Play a sound when I am @mentioned</label>
+        </div>
+      </div>
+
+      <!-- ACCOUNT -->
+      <div class="stPane hidden" data-st-pane="account">
+        <div class="setGroup">
+          <div class="sec">Account</div>
+          <div id="acStatus" class="note"></div>
+          <div id="acPending" class="note hidden"></div>
+
+          <div id="acGuest">
+            <div class="muted small">Set an email and password. Then you can log in on any device with <b>username + password</b>. Your chat identity stays the same.</div>
+            <label class="lbl" for="acEmail">Email</label>
+            <input id="acEmail" type="email" autocomplete="email" placeholder="you@example.com">
+            <label class="lbl" for="acPass1">Password (at least 8 characters)</label>
+            <input id="acPass1" type="password" autocomplete="new-password">
+            <label class="lbl" for="acPass2">Confirm password</label>
+            <input id="acPass2" type="password" autocomplete="new-password">
+            <div class="row start"><button id="acCreate">Create account</button></div>
+          </div>
+
+          <div id="acLinked">
+            <div class="lbl" style="margin-top:0">Change password</div>
+            <label class="lbl" for="acNewPass1">New password (at least 8 characters)</label>
+            <input id="acNewPass1" type="password" autocomplete="new-password">
+            <label class="lbl" for="acNewPass2">Confirm password</label>
+            <input id="acNewPass2" type="password" autocomplete="new-password">
+            <div class="row start"><button id="acChangePass">Change password</button></div>
+          </div>
+          <div id="acMsg" class="note hidden"></div>
+        </div>
+      </div>
+
+      <!-- DATA & PRIVACY -->
+      <div class="stPane hidden" data-st-pane="data">
+        <div class="setGroup">
+          <div class="sec">Your messages</div>
+          <div class="muted small">This removes all your room messages. You have no control over other users' messages.</div>
+          <div class="row start"><button class="danger-btn" id="stDelMsgs">Delete all my room messages</button></div>
+        </div>
+        <div class="setGroup dangerZone">
+          <div class="sec">Delete my account</div>
+          <div class="muted small">To delete your account, first generate a <b>deletion code</b> here, then email us the code and a reason. The code can only be created from your logged-in account, so nobody else can delete it for you. Your messages and reactions are removed too.</div>
+          <label class="lbl" for="dlReason">Why do you want to delete your account? (optional)</label>
+          <textarea id="dlReason" maxlength="400" rows="2" placeholder="Write a reason"></textarea>
+          <div class="row start"><button class="danger-btn" id="dlReq">Generate deletion code</button></div>
+          <div id="dlBox" class="note hidden"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN MODERATION -->
+  <section id="s-admin" class="screen card">
+    <div class="bar">
+      <span>Admin panel</span>
+      <button class="light" id="adBack">Back</button>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-ad-tab="reports">Reports</button>
+      <button class="tab" data-ad-tab="users">Users</button>
+      <button class="tab" data-ad-tab="deletions">Deletions</button>
+      <button class="tab" data-ad-tab="bugs">Bugs</button>
+    </div>
+    <div class="pad">
+      <div id="ad-reports">
+        <select id="adStatus">
+          <option value="open">Open (needs review)</option>
+          <option value="actioned">Action taken</option>
+          <option value="dismissed">Dismissed</option>
+        </select>
+      </div>
+      <div id="ad-users" class="hidden">
+        <div class="inline">
+          <input id="adQuery" maxlength="20" placeholder="Username search" autocomplete="off">
+          <button id="adSearch">Search</button>
+        </div>
+        <label class="check"><input type="checkbox" id="adBanned"> Banned users only</label>
+      </div>
+      <div id="ad-del" class="hidden">
+        <div class="muted small">Enter the deletion code from the user's email. The email must come from the address linked to the account (for guests, the code alone).</div>
+        <div class="inline">
+          <input id="adCode" maxlength="16" placeholder="Deletion code" autocomplete="off">
+          <button id="adCheck">Check</button>
+        </div>
+      </div>
+      <div id="ad-bugs" class="hidden"></div>
+      <div id="adList"></div>
+    </div>
+  </section>
+
+</main>
+
+  <!-- SITE-WIDE ACTIVE USERS (on every screen after login) -->
+  <aside id="siteSide" class="siteSide hidden">
+    <div class="sideHead">Active users (<span id="onlineCount">0</span>)<span id="dmTotal" class="dmDot hidden" title="Unread private messages"></span></div>
+    <div id="onlineList" class="onlineList"></div>
+    <div class="sideHead sideRoomsHead">Rooms</div>
+    <div id="sideRooms" class="sideRooms"></div>
+  </aside>
+</div>
+
+<footer class="legal">
+  <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> ·
+  <a href="/terms.html" target="_blank" rel="noopener">Terms of Use</a> ·
+  <a href="/rules.html" target="_blank" rel="noopener">Community &amp; Age Rules</a>
+</footer>
+
+<!-- PROFILE POPUP -->
+<div id="pf" class="modal hidden">
+  <div class="modalBox">
+    <div class="bar"><span id="pfName"></span><button class="light" id="pfClose">✕</button></div>
+    <div class="modalBody">
+      <div id="pfCountry" class="small"></div>
+      <div id="pfBio" class="pfBio"></div>
+      <div id="pfJoined" class="muted small"></div>
+      <div class="row"><button id="pfDM">💬 Message</button><button id="pfMention">@ Mention</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- DIALOG (alert / confirm) -->
+<div id="dlg" class="modal hidden">
+  <div class="modalBox">
+    <div class="bar">Message</div>
+    <div class="modalBody">
+      <p id="dlgMsg"></p>
+      <div class="row">
+        <button class="light" id="dlgCancel">Cancel</button>
+        <button id="dlgOk">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
