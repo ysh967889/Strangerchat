@@ -118,7 +118,6 @@ async function onLogin() {
   }
 
   $('liBtn').disabled = true;
-  let step = 'server';
   try {
     const res = await fetch(LOGIN_FN_URL, {
       method: 'POST',
@@ -140,31 +139,18 @@ async function onLogin() {
     }
 
     loginFails = 0;
-    step = 'session';
     const { data, error } = await sb.auth.setSession({
       access_token: body.access_token,
       refresh_token: body.refresh_token,
     });
     if (error) throw error;
     $('liPass').value = '';
-    step = 'profile';
     await loadMe(data.user.id);
-  } catch (e) {
-    console.error('Login failed at step:', step, e);
-    note(msg, step === 'server'
-      ? 'Could not reach the login server. Check that the login-with-username function is deployed in Supabase.'
-      : `Login failed while loading your ${step}: ${e.message}`);
+  } catch {
+    note(msg, 'Login failed. Check your internet connection and try again.');
   } finally {
     $('liBtn').disabled = false;
   }
-}
-
-function showLogin() {
-  $('liUser').value = '';
-  $('liPass').value = '';
-  $('liMsg').classList.add('hidden');
-  setAuthTab('login');
-  $('liUser').focus();
 }
 
 async function onForgot() {

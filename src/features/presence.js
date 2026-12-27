@@ -1,4 +1,3 @@
-import { roleOf } from './controls.js';
 /* Active users sidebar (site-wide presence). */
 import { S } from '../core/state.js';
 import { sb } from '../core/supabase.js';
@@ -9,6 +8,7 @@ let presSubscribed = false;
 
 export function ensurePresence() {
   if (S.presCh || !S.me) return;
+  loadBot();
   S.presCh = sb.channel(`site-presence-${++S.chSeq}`, { config: { presence: { key: S.me.id } } })
     .on('presence', { event: 'sync' }, () => renderOnline())
     .subscribe(status => {
@@ -44,10 +44,11 @@ export function renderOnline() {
   }
   const list = [...users.values()].sort((a, b) => a.username.localeCompare(b.username));
 
-  $('onlineCount').textContent = list.length;
+  $('onlineCount').textContent = list.length + (S.bot ? 1 : 0);
   const box = $('onlineList');
   box.replaceChildren();
-  if (!list.length) return box.append(info('Nobody is online'));
+  if (S.bot) box.append(botRow());
+  if (!list.length && !S.bot) return box.append(info('Nobody is online'));
 
   for (const u of list) {
     const row = el('div', 'onlineItem');
@@ -56,8 +57,19 @@ export function renderOnline() {
       `${u.show_flag && u.country_code ? flag(u.country_code) + ' ' : ''}@${u.username}${u.id === S.me.id ? ' (you)' : ''}`);
     name.style.color = u.name_color || '';
     row.append(el('span', 'onlineDot'), name);
-    const role = roleOf(u.id);
-    if (role) row.append(el('span', 'roleTag ' + role, role === 'Mod' ? 'Moderator' : 'Admin'));
     box.append(row);
   }
+}
+
+// Moderator bot: 24x7 active, hamesha active list mein (DB se naam)
+function botRow() {
+  const row = el('div', 'onlineItem onlineBot');
+  row.append(el('span', 'onlineDot'), el('span', 'onlineName', `🤖 @${S.bot.username}`), el('span', 'botTag', 'Moderator · 24x7'));
+  return row;
+}
+
+export async function loadBot() {
+  const { data } = await sb.rpc('get_bot_info');
+  S.bot = data?.[0] || null;
+  renderOnline();
 }

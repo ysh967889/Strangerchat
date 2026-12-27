@@ -12,7 +12,6 @@ export const S = {
   me: null,
   recoveryMode: location.hash.includes('type=recovery'),   // password reset link se aaye
   isAdmin: false,
-  isMod: false,
   adminTab: 'reports',
   country: null,
   screen: 'setup',

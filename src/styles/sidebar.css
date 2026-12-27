@@ -4,3 +4,7 @@
 .onlineItem:hover .onlineName { text-decoration: underline; }
 .onlineName { cursor: pointer; }
 
+
+/* moderator bot row */
+.onlineBot { background: #f3f8ff; border-radius: 4px; }
+.botTag { font-size: 11px; color: var(--muted); margin-left: 4px; }

@@ -1,4 +1,3 @@
-import { badge } from './controls.js';
 /* User cache aur bubble styling. */
 import { DEFAULT_APPEARANCE } from '../core/config.js';
 import { S } from '../core/state.js';
@@ -38,7 +37,6 @@ export async function loadUsers(ids, force = false) {
 // Bubble ka font, username ka text, flag aur name color ek jagah se set hota hai.
 // Font bubble par lagta hai, to username aur message dono usi font mein dikhte hain.
 export function styleBubble(b, u) {
-  badge(b);
   const d = u || DEFAULT_USER;
   b.style.fontFamily = fontCss(d.font_key);
   const who = b.querySelector('.who');

@@ -1,5 +1,5 @@
 import { sb } from '../core/supabase.js';
-import { el, timeStr, alertMsg } from '../ui/dom.js';
+import { el, alertMsg } from '../ui/dom.js';
 
 const MAX_FILES = 3, MAX_BYTES = 25 * 1024 * 1024;
 const STATUS = { open: 'Open', accepted: 'Accepted', in_progress: 'In progress', resolved: 'Resolved', rejected: 'Rejected' };

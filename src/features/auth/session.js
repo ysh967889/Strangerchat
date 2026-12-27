@@ -19,27 +19,19 @@ export async function freshSession() {
 }
 
 export async function loadMe(uid) {
-  const { data: banNote } = await sb.rpc('lift_my_ban');
   const { data, error } = await sb.from('stranger_users').select('*').eq('id', uid).maybeSingle();
   if (error) { await alertMsg('Could not load profile: ' + error.message); return show('setup'); }
   if (!data) return show('setup');
 
   if (data.banned) {
-    const why = banNote ? ' Reason: ' + banNote.replace(/^[^:]*: /, '') : '';
-    if (data.banned_until) {
-      // session rakhte hain, taaki ban khatam hone par guest wapas aa sake
-      await alertMsg('You are banned until ' + new Date(data.banned_until).toLocaleString() + '.' + why);
-    } else {
-      await alertMsg('Your account has been restricted.' + why);
-      await sb.auth.signOut();
-    }
+    await alertMsg('Your account has been restricted.');
+    await sb.auth.signOut();
     return show('setup');
   }
 
   applyMe(data);
   const adm = await sb.rpc('is_admin');
   S.isAdmin = adm.data === true;
-  S.isMod = !S.isAdmin && (await sb.rpc('is_staff')).data === true;
   sb.rpc('touch_seen');   // guest cleanup ke liye last seen
 
   // country pehli baar save karo (sirf agar abhi tak nahi hai)

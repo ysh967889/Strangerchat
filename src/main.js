@@ -1,6 +1,4 @@
 /* Entry point: sirf boot aur wiring. Feature code src/features/ mein hai. */
-import { initExtras } from './features/extras.js';
-import { initControls } from './features/controls.js';
 import './styles/index.css';
 import { S } from './core/state.js';
 import { initAdmin } from './features/admin/panel.js';
@@ -52,6 +50,3 @@ $('lbChats').onclick = () => openChats();
 initChats();
 
 boot();
-
-initControls();
-initExtras();

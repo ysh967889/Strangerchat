@@ -1,4 +1,3 @@
-import { sync } from './controls.js';
 /* Lobby screen: bio, logout. */
 import { S } from '../core/state.js';
 import { sb } from '../core/supabase.js';
@@ -12,9 +11,7 @@ import { show, refreshHeader } from '../ui/screens.js';
 export function showLobby() {
   refreshHeader();
   renderThanks($('lbThanks'));
-  sync();
-  $('lbAdmin').classList.toggle('hidden', !S.isAdmin && !S.isMod);
-  $('lbAdmin').textContent = S.isAdmin ? 'Admin' : 'Moderation';
+  $('lbAdmin').classList.toggle('hidden', !S.isAdmin);
   getAuthState().then(st => {
     $('lbAcc').textContent = st.linked
       ? 'Account: ' + maskEmail(st.email) + ' (you can log in with username + password)'
@@ -43,7 +40,6 @@ async function onLogout() {
   await sb.auth.signOut();
   S.me = null; S.tabs = []; S.active = null;
   S.isAdmin = false;
-  S.isMod = false;
   S.users.clear();
   S.roomSeen.clear();
   show('setup');

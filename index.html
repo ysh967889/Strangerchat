@@ -13,19 +13,7 @@
   <span id="topInfo" class="topInfo"></span>
 </header>
 
-<div id="notice" class="hidden" role="status"></div>
 <div class="layout">
-<div class="lp intro">
-  <h1>Chat with people you haven’t met yet</h1>
-  <p>Pick any username and walk into a room. You don’t need an email unless you want to keep your name.</p>
-  <h2>Rooms</h2>
-  <ul class="rooms">
-    <li><b>General</b><span>Anything you feel like talking about.</span></li>
-    <li><b>International</b><span>For people from different countries.</span></li>
-    <li><b>Pakistani</b><span>Room for Pakistani chat.</span></li>
-  </ul>
-  <p class="muted">18+ only. Private chats open after you join.</p>
-</div>
 <main class="wrap">
 
   <!-- SETUP: Guest / Login / Sign up (chhota box) -->
@@ -320,9 +308,9 @@
     <div class="tabs">
       <button class="tab on" data-ad-tab="reports">Reports</button>
       <button class="tab" data-ad-tab="users">Users</button>
-      <button class="tab" data-ad-tab="moderation">Moderation</button>
       <button class="tab" data-ad-tab="deletions">Deletions</button>
       <button class="tab" data-ad-tab="bugs">Bugs</button>
+      <button class="tab" data-ad-tab="history">History</button>
     </div>
     <div class="pad">
       <div id="ad-reports">
@@ -346,36 +334,14 @@
           <button id="adCheck">Check</button>
         </div>
       </div>
-      <div id="ad-bugs" class="hidden"></div>
-      <div id="ad-mod" class="hidden">
-      <section class="mCard">
-        <h3>Take action on a user</h3>
-        <p class="muted small">Enter an exact username to mute, ban or clean up messages.</p>
-        <div class="inline"><input id="actName" maxlength="21" placeholder="Username"><button id="actFind">Find</button></div>
-        <div id="actBox"></div>
-      </section>
-      <section class="mCard">
-        <h3>Muted and banned</h3>
-        <p class="muted small">Lift a restriction from here.</p>
-        <div id="restList" class="mList"></div>
-      </section>
-      <section class="mCard">
-        <h3>Chat settings</h3>
-        <p class="muted small">These apply to all rooms.</p>
-        <label class="lbl" for="ctlSlow">Slow mode</label>
-        <select id="ctlSlow"><option value="0">Off</option><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select>
-        <label class="lbl" for="ctlNotice">Announcement (admin only, leave empty to remove)</label>
-        <textarea id="ctlNotice" maxlength="300" rows="2"></textarea>
-        <div class="row start"><button id="ctlSave">Save settings</button></div>
-      </section>
-      <section class="mCard" id="staffBox">
-        <h3>Moderator team</h3>
-        <p class="muted small">Only admins can add or remove moderators.</p>
-        <div class="inline"><input id="staffName" maxlength="21" placeholder="Username"><button id="staffAdd">Add</button></div>
-        <div id="staffList" class="mList"></div>
-      </section>
-      <details class="mCard wide" id="logBox"><summary>Activity log</summary><div id="logList" class="mList"></div></details>
+      <div id="ad-history" class="hidden">
+        <div class="inline">
+          <input id="adHistQuery" maxlength="60" placeholder="Search history (username ya text)" autocomplete="off">
+          <button id="adHistSearch">Search</button>
+        </div>
+        <div class="muted small">Har 25 minute ki clear hui room chat yahan saved hai. Private DM is history mein nahi hai.</div>
       </div>
+      <div id="ad-bugs" class="hidden"></div>
       <div id="adList"></div>
     </div>
   </section>
@@ -389,24 +355,6 @@
     <div class="sideHead sideRoomsHead">Rooms</div>
     <div id="sideRooms" class="sideRooms"></div>
   </aside>
-</div>
-
-<div class="lp info">
-  <section>
-    <h2>Before you join</h2>
-    <ul>
-      <li>Don’t share your password, address or money details with anyone.</li>
-      <li>If someone bothers you in private, block them. In a room, report the message.</li>
-      <li>Moderators can hide messages, mute people and ban them.</li>
-    </ul>
-  </section>
-  <section>
-    <h2>Questions people ask</h2>
-    <dl>
-      <dt>Is an account required?</dt><dd>No. Guest chat works with just a username.</dd>
-      <dt>What if I log out as a guest?</dt><dd>That name and identity are gone for good. Sign up first if you want to keep them.</dd>
-    </dl>
-  </section>
 </div>
 
 <footer class="legal">

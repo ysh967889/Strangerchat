@@ -7,19 +7,13 @@ import { showLobby } from '../lobby.js';
 import { info, fmtDT } from '../../ui/common.js';
 import { $, el, alertMsg, confirmMsg } from '../../ui/dom.js';
 import { show } from '../../ui/screens.js';
-import { punishForm } from '../controls.js';
-import { loadModeration, initModeration } from '../moderation.js';
 
 // Asli permission server par hai (is_admin + RPC checks). Ye UI sirf admin ko dikhta hai.
 const ROOM_NAMES = { 1: 'General', 2: 'International', 3: 'Pakistani' };
 
 function openAdmin() {
-  if (!S.isAdmin && !S.isMod) return;
+  if (!S.isAdmin) return;
   show('admin');
-  // Deletions aur Bugs sirf admin ke liye
-  for (const t of ['deletions', 'bugs'])
-    document.querySelector(`[data-ad-tab="${t}"]`).classList.toggle('hidden', !S.isAdmin);
-  if (!S.isAdmin && !['reports', 'users', 'moderation'].includes(S.adminTab)) S.adminTab = 'reports';
   setAdminTab(S.adminTab);
 }
 
@@ -30,14 +24,14 @@ function setAdminTab(tab) {
   $('ad-users').classList.toggle('hidden', tab !== 'users');
   $('ad-del').classList.toggle('hidden', tab !== 'deletions');
   $('ad-bugs').classList.toggle('hidden', tab !== 'bugs');
-  $('ad-mod').classList.toggle('hidden', tab !== 'moderation');
-  $('adList').classList.toggle('hidden', tab === 'bugs' || tab === 'moderation');
+  $('ad-history').classList.toggle('hidden', tab !== 'history');
+  $('adList').classList.toggle('hidden', tab === 'bugs' || tab === 'history');
   loadAdminList();
 }
 
 export async function loadAdminList() {
   if (S.adminTab === 'bugs') return renderAdminBugs($('ad-bugs'));
-  if (S.adminTab === 'moderation') return loadModeration();
+  if (S.adminTab === 'history') return loadHistory();
   const box = $('adList');
   box.replaceChildren(info('Loading...'));
   if (S.adminTab === 'deletions') return loadDeletion();
@@ -48,11 +42,10 @@ export async function loadAdminList() {
         p_query: $('adQuery').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, ''),
         p_only_banned: $('adBanned').checked,
       });
-  const mods = !reports && S.isAdmin ? new Set((await sb.rpc('admin_mod_ids')).data || []) : null;
   box.replaceChildren();
-  if (error) return box.append(info('Could not load: ' + (error.message === 'not_admin' ? 'You do not have moderator access.' : error.message)));
+  if (error) return box.append(info('Could not load: ' + (error.message === 'not_admin' ? 'You are not an admin.' : error.message)));
   if (!data.length) return box.append(info(reports ? 'No reports.' : 'No users found.'));
-  for (const row of data) box.append(reports ? reportCard(row) : userCard(row, mods));
+  for (const row of data) box.append(reports ? reportCard(row) : userCard(row));
 }
 
 function modBtn(label, cls, action, row) {
@@ -81,12 +74,12 @@ function reportCard(r) {
     row.append(r.hidden ? modBtn('Unhide', 'light', 'unhide', r) : modBtn('Hide', 'light', 'hide', r));
     row.append(modBtn('Delete', 'danger-btn', 'delete', r));
   }
-  row.append(r.banned ? modBtn('Unban user', 'light', 'unban', r) : modBtn('Mute / Ban', 'danger-btn', 'punish', r));
+  row.append(r.banned ? modBtn('Unban user', 'light', 'unban', r) : modBtn('Ban user', 'danger-btn', 'ban', r));
   card.append(row);
   return card;
 }
 
-function userCard(u, mods) {
+function userCard(u) {
   const card = el('div', 'modItem');
   const head = el('div', 'modHead');
   head.append(document.createTextNode('@' + u.username));
@@ -94,12 +87,7 @@ function userCard(u, mods) {
   card.append(head);
   card.append(el('div', 'modMeta', `Open reports: ${u.open_reports} · Messages: ${u.msgs} · Joined ${fmtDT(u.created_at)}`));
   const row = el('div', 'row start');
-  row.append(u.banned ? modBtn('Unban', 'light', 'unban', u) : modBtn('Mute / Ban', 'danger-btn', 'punish', u));
-  if (mods && u.user_id !== S.me.id) {
-    const isMod = mods.has(u.user_id);
-    if (isMod) head.append(el('span', 'pill', 'moderator'));
-    row.append(isMod ? modBtn('Remove moderator', 'light', 'unmod', u) : modBtn('Make moderator', 'light', 'mod', u));
-  }
+  row.append(u.banned ? modBtn('Unban', 'light', 'unban', u) : modBtn('Ban', 'danger-btn', 'ban', u));
   card.append(row);
   return card;
 }
@@ -109,26 +97,17 @@ async function onAdminAction(e) {
   if (!b) return;
   const { act, uid } = b.dataset;
   if (act === 'delacct') return deleteAccount(b);
-  if (act === 'punish') {
-    const card = b.closest('.modItem');
-    if (!card.querySelector('.punish')) card.append(punishForm(uid, loadAdminList));
-    return;
-  }
   const mid = b.dataset.mid != null ? Number(b.dataset.mid) : null;
   const ask = {
     delete: 'This message will be deleted permanently. Continue?',
     ban: 'Ban this user? They will not be able to send or read room messages.',
     unban: 'Unban this user? Their old open reports will be dismissed.',
     hide: 'Hide this message from everyone? (You can unhide it later.)',
-    mod: 'Make this user a moderator? They can handle reports, hide or delete messages and ban users.',
-    unmod: 'Remove moderator access from this user?',
   }[act];
   if (ask && !(await confirmMsg(ask))) return;
 
   b.disabled = true;
-  const { error } = (act === 'mod' || act === 'unmod')
-    ? await sb.rpc('admin_set_mod', { p_user: uid, p_on: act === 'mod' })
-    : (act === 'ban' || act === 'unban')
+  const { error } = (act === 'ban' || act === 'unban')
     ? await sb.rpc('admin_set_ban', { p_user: uid, p_banned: act === 'ban' })
     : await sb.rpc('admin_review', { p_message: mid, p_reported: uid, p_action: act });
   if (error) {
@@ -138,8 +117,42 @@ async function onAdminAction(e) {
   loadAdminList();
 }
 
+// History: har 25 minute ki clear hui room chat + clear runs
+async function loadHistory() {
+  const box = $('ad-history');
+  const [msgs, runs] = await Promise.all([
+    sb.rpc('admin_room_history', { p_room: null, p_query: $('adHistQuery').value.trim(), p_limit: 200 }),
+    sb.rpc('admin_clear_runs', { p_limit: 50 }),
+  ]);
+  box.querySelectorAll('.histBody').forEach(n => n.remove());
+  const body = el('div', 'histBody');
+  if (msgs.error) {
+    body.append(info('Could not load: ' + (msgs.error.message === 'not_admin' ? 'You are not an admin.' : msgs.error.message)));
+  } else {
+    body.append(el('div', 'sec', 'Clear runs (har 25 minute)'));
+    if (runs.error) body.append(info('Could not load runs: ' + runs.error.message));
+    else if (!runs.data.length) body.append(info('Abhi tak koi clear run nahi hua.'));
+    for (const r of runs.data || []) {
+      body.append(el('div', 'histRun', `${r.room_name}: ${r.cleared_count} messages clear · ${fmtDT(r.started_at)}`));
+    }
+    body.append(el('div', 'sec', 'Archived messages'));
+    if (!msgs.data.length) body.append(info('Koi archived message nahi.'));
+    for (const m of msgs.data) body.append(historyCard(m));
+  }
+  box.append(body);
+}
+
+function historyCard(m) {
+  const card = el('div', 'modItem');
+  const head = el('div', 'modHead');
+  head.append(el('span', '', `[${m.room_name}] @${m.username ?? 'user'}${m.is_bot ? ' 🤖' : ''}`),
+    el('span', 'muted small', ` · ${fmtDT(m.created_at)}`));
+  if (m.report_count) head.append(el('span', 'bugTag', `${m.report_count} report`));
+  card.append(head, el('div', 'ptext', m.content));
+  return card;
+}
+
 export function initAdmin() {
-  initModeration();
   $('lbAdmin').onclick = openAdmin;
   $('adBack').onclick = showLobby;
   $('adStatus').onchange = loadAdminList;
@@ -149,5 +162,7 @@ export function initAdmin() {
   $('adList').addEventListener('click', onAdminAction);
   document.querySelectorAll('[data-ad-tab]').forEach(b => b.addEventListener('click', () => setAdminTab(b.dataset.adTab)));
   $('adCheck').onclick = loadAdminList;
+  $('adHistSearch').onclick = loadAdminList;
+  $('adHistQuery').addEventListener('keydown', e => { if (e.key === 'Enter') loadAdminList(); });
   $('adCode').addEventListener('keydown', e => { if (e.key === 'Enter') loadAdminList(); });
 }

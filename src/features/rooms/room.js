@@ -127,10 +127,6 @@ async function sendRoomMsg() {
         ? 'You cannot post in this room (account restricted).'
         : (error.message || '').includes('word_filtered')
           ? 'Your message contains a restricted word.'
-        : error.message.includes('muted')
-          ? 'You are muted by a moderator for a while.'
-        : error.message.includes('slow_mode')
-          ? 'Slow mode is on. Please wait before sending again.'
         : (error.message || '').includes('rate_limited')
           ? 'You are sending messages too fast. Please wait a moment.'
           : 'Message was not sent. Please try again.');
