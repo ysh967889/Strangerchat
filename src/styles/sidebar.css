@@ -1,0 +1,6 @@
+/* active users: clickable username (opens profile) */
+.onlineItem { cursor: pointer; border-radius: 4px; transition: background .15s; }
+.onlineItem:hover { background: #edf2f9; }
+.onlineItem:hover .onlineName { text-decoration: underline; }
+.onlineName { cursor: pointer; }
+

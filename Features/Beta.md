@@ -1,4 +1,9 @@
-user block,
-word filter,
-admin hide/ban panel,
-legal pages.
+Status:
+- [x] user block
+- [x] word filter (word-filter.sql)
+- [x] admin hide/ban panel
+- [x] legal pages
+- [x] forgot password (email reset link)
+- [x] Phase 1 private chats: chat list, username search, ticks, edit (15 min), delete for me / everyone (48 h), last seen, message requests (chat-phase1.sql)
+
+Next (Phase 2+): groups (200 members, admins), media (photo, file, voice), forward, mute, chat search.
