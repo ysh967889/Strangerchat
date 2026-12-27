@@ -1,0 +1,9 @@
+/* ---------- chhota auth box (Guest / Login / Sign up) ---------- */
+.authCard { max-width: 380px; margin: 30px auto; }
+.authCard .tabs { justify-content: center; }
+.authCard .tab { flex: 1; }
+.authCard textarea {
+  font: 13px Tahoma, sans-serif; border: 1px solid var(--line); padding: 7px;
+  border-radius: 3px; width: 100%; background: #fff; color: var(--text); resize: vertical;
+}
+

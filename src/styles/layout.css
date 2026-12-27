@@ -1,0 +1,76 @@
+/* ---------- lobby ke upar chhoti room patti ---------- */
+.subbar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 5px 12px; background: #f1f4f9; border-bottom: 1px solid var(--line);
+}
+.subLabel { font-size: 11px; font-weight: bold; color: var(--muted); margin-right: 2px; }
+.subbar button { padding: 3px 9px; font-size: 11px; }
+
+/* room screen ki tabs bhi lobby wali patti jaisi */
+.tabsInline { display: flex; gap: 6px; flex-wrap: wrap; }
+.subbar .tab { padding: 3px 9px; font-size: 11px; }
+
+/* ---------- room ke saath right side active users sidebar ---------- */
+.roomWrap { display: flex; align-items: stretch; }
+.roomMain { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.roomSide {
+  width: 180px; flex: none; border-left: 1px solid var(--line);
+  background: #fafbfc; display: flex; flex-direction: column;
+}
+.sideHead {
+  padding: 8px 10px; font-size: 12px; font-weight: bold; color: var(--blue2);
+  border-bottom: 1px solid var(--line); background: #f1f4f9;
+}
+.onlineList { padding: 6px 8px; overflow-y: auto; max-height: 420px; }
+.onlineItem { display: flex; align-items: center; gap: 6px; padding: 4px 2px; font-size: 12px; }
+.onlineName { word-break: break-all; }
+.onlineDot {
+  width: 8px; height: 8px; border-radius: 50%; background: #2e9e4f; flex: none;
+}
+@media (max-width: 600px) {
+  .roomWrap { flex-direction: column; }
+  .roomSide { width: auto; border-left: 0; border-top: 1px solid var(--line); }
+  .onlineList { max-height: 140px; }
+}
+
+/* ---------- site-wide layout: content + right active users sidebar ---------- */
+.layout { display: flex; align-items: flex-start; justify-content: center; gap: 14px; padding: 0 12px; }
+.layout > .wrap { margin: 16px 0; padding: 0; flex: 0 1 760px; min-width: 0; }
+.siteSide {
+  width: 200px; flex: none; margin-top: 16px; background: #fff; border: 1px solid var(--line);
+  border-radius: 4px; overflow: hidden;
+}
+.siteSide .sideHead {
+  padding: 8px 10px; font-size: 12px; font-weight: bold; color: var(--blue2);
+  border-bottom: 1px solid var(--line); background: #f1f4f9;
+}
+.onlineList { padding: 6px 8px; overflow-y: auto; max-height: 70vh; }
+.onlineItem { display: flex; align-items: center; gap: 6px; padding: 4px 2px; font-size: 12px; }
+.onlineName { word-break: break-all; }
+.onlineDot { width: 8px; height: 8px; border-radius: 50%; background: #2e9e4f; flex: none; }
+@media (max-width: 900px) {
+  .layout { flex-direction: column; align-items: stretch; }
+  .layout > .wrap { margin: 16px auto 0; }
+  .siteSide { width: auto; margin: 0 auto 16px; max-width: 760px; }
+  .onlineList { max-height: 160px; }
+}
+
+/* ---------- sidebar ki height chat card ke barabar; list andar hi scroll ---------- */
+.layout { align-items: stretch; }
+.layout > .wrap { margin: 16px 0; }
+.siteSide {
+  margin: 16px 0;
+  display: flex; flex-direction: column;
+  min-height: 0;
+}
+.siteSide .onlineList {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; max-height: none;
+}
+@media (max-width: 900px) {
+  .layout { align-items: stretch; }
+  .layout > .wrap { margin: 16px auto 0; }
+  .siteSide { margin: 0 auto 16px; }
+  .siteSide .onlineList { max-height: 160px; flex: none; }
+}
+

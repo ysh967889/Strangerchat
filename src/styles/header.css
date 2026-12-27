@@ -1,0 +1,22 @@
+/* DM unread indicators in Active users */
+.dmDot { background: #d00; color: #fff; border-radius: 9px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; line-height: 18px; text-align: center; font-weight: bold; margin-left: auto; cursor: pointer; flex: none; }
+.sideHead .dmDot { display: inline-block; margin-left: 8px; }
+
+.thanks { background: #eef6ea; border: 1px solid #9c9; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
+.thanksHead { font-weight: bold; color: #1f6b34; margin-bottom: 4px; }
+.thanks button { margin-top: 8px; }
+
+/* header tabs with close (×) buttons */
+.tabWrap { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 4px; background: #f5f6f7; }
+.tabWrap.on { background: var(--blue2); border-color: var(--blue2); }
+.tabWrap .tab { border: 0; background: transparent; border-radius: 4px 0 0 4px; }
+.tabWrap.on .tab { color: #fff; }
+.tabX { border: 0; background: transparent; color: #777; padding: 3px 8px; font-size: 15px; line-height: 1; border-radius: 0 4px 4px 0; }
+.tabWrap.on .tabX { color: #fff; }
+.tabX:hover:not(:disabled) { background: rgba(0,0,0,.15); color: #d00; }
+.tab .dmDot { margin-left: 6px; display: inline-block; }
+/* rooms at the end of the Active users sidebar */
+.sideRoomsHead { border-top: 1px solid var(--line); }
+.sideRooms { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; }
+.roomBtn { padding: 4px 10px; font-size: 12px; }
+
