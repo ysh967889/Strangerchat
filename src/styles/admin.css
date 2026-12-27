@@ -1,0 +1,50 @@
+/* ---------- admin moderation ---------- */
+.modItem { border: 1px solid var(--line); border-radius: 4px; padding: 10px; margin-top: 10px; background: #fff; }
+.modHead { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-weight: bold; color: var(--blue2); }
+.modMeta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.modMsg { margin-top: 8px; padding: 8px; background: #f7f7f9; border-left: 3px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pill { font-size: 10px; font-weight: bold; padding: 1px 7px; border-radius: 10px; background: #eee; color: #555; }
+.pill.red { background: #fde8e8; color: var(--danger); }
+.pill.amber { background: #fff3d6; color: #8a5a00; }
+
+
+.who[data-role]:not([data-role=""])::after { content: attr(data-role); margin-left: 6px; padding: 0 6px; border-radius: 8px; background: #12293f; color: #fff; font-size: 10px; }
+#notice { padding: 8px 16px; background: #fff3d6; color: #5c3c00; text-align: center; overflow-wrap: anywhere; }
+body:has(#siteSide.hidden) #notice { display: none; }
+.adExtra { padding: 10px 18px; border-bottom: 1px solid var(--line); }
+.adExtra summary { cursor: pointer; font-weight: bold; }
+.punish > * { width: auto; }
+
+.who[data-role="Admin"]::after { background: #1b8a3a; }
+.who[data-role="Mod"]::after { content: "Moderator"; background: #f5c518; color: #2b2300; }
+.roleTag { margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 10px; font-weight: 700; background: #1b8a3a; color: #fff; }
+.roleTag.Mod { background: #f5c518; color: #2b2300; }
+.modLine { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.roomFind { border-radius: 0; border-width: 0 0 1px; }
+.emojiBar { display: flex; gap: 4px; flex-wrap: wrap; padding: 6px 10px 0; }
+.emojiBar button { padding: 2px 8px; }
+.topBtn { background: transparent; border: 1px solid currentColor; color: inherit; margin-left: 8px; }
+.topInfo { margin-left: auto; }
+html.dark { --bg: #0f1620; --text: #e6edf3; --muted: #9aa8b5; --line: #2c3a49; --light: #1d3446; }
+html.dark :is(.card, .bar, .siteSide, .siteSide .sideHead, .chatsWrap, .bub, .modalBox, .inputRow, .subbar, .modItem, .setGroup, input, select, textarea, button.light, .tab:not(.on), .note:not(.err, .ok), .chatRow:hover, .chatRow.on) { background: #172230; color: var(--text); }
+html.dark .bub.me { background: var(--light); }
+html.dark body:has(#s-setup.on) { background: var(--bg); }
+
+/* Moderation tab */
+#ad-mod:not(.hidden) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 14px; align-items: start; }
+.mCard { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.mCard h3 { margin: 0; font-size: 15px; }
+.mCard > p { margin: 2px 0 12px; }
+.mCard.wide { grid-column: 1 / -1; }
+.mCard summary { cursor: pointer; font-weight: 700; }
+.mCard textarea { width: 100%; resize: vertical; }
+.mList { max-height: 260px; overflow-y: auto; margin-top: 8px; }
+.mList .modLine span { min-width: 0; overflow-wrap: anywhere; }
+#logList .modMeta { padding: 6px 0; border-bottom: 1px solid var(--line); }
+#actBox { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+#actBox:empty { display: none; }
+#actBox .punish { flex-direction: column; align-items: stretch; margin: 0; }
+#actBox .punish > * { width: 100%; }
+#s-admin #ad-mod { max-width: 960px; width: 100%; margin: 0 auto; }
+.mCard textarea { border: 1px solid var(--line); border-radius: 6px; padding: 8px; font: inherit; }
+#s-admin.screen .pad { max-width: 1000px; width: 100%; }

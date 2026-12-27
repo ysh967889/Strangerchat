@@ -13,7 +13,19 @@
   <span id="topInfo" class="topInfo"></span>
 </header>
 
+<div id="notice" class="hidden" role="status"></div>
 <div class="layout">
+<div class="lp intro">
+  <h1>Chat with people you haven’t met yet</h1>
+  <p>Pick any username and walk into a room. You don’t need an email unless you want to keep your name.</p>
+  <h2>Rooms</h2>
+  <ul class="rooms">
+    <li><b>General</b><span>Anything you feel like talking about.</span></li>
+    <li><b>International</b><span>For people from different countries.</span></li>
+    <li><b>Pakistani</b><span>Room for Pakistani chat.</span></li>
+  </ul>
+  <p class="muted">18+ only. Private chats open after you join.</p>
+</div>
 <main class="wrap">
 
   <!-- SETUP: Guest / Login / Sign up (chhota box) -->
@@ -48,7 +60,28 @@
       <label class="lbl" for="liPass">Password</label>
       <input id="liPass" type="password" autocomplete="current-password">
       <div class="row"><button id="liBtn">Login</button></div>
+      <div class="row start"><button class="light small" id="liForgot">Forgot password?</button></div>
       <div id="liMsg" class="note hidden"></div>
+    </div>
+
+    <!-- FORGOT PASSWORD (email par reset link) -->
+    <div id="tab-forgot" class="pad hidden">
+      <label class="lbl" for="fgEmail" style="margin-top:0">Account ka email</label>
+      <input id="fgEmail" type="email" autocomplete="email" placeholder="you@example.com">
+      <div class="row"><button class="light" id="fgBack">Back</button><button id="fgBtn">Send reset link</button></div>
+      <div id="fgMsg" class="note hidden"></div>
+      <div class="muted small mt">Reset sirf usi account par hoga jiska email set hai. Settings mein email link karna zaroori hai.</div>
+    </div>
+
+    <!-- NEW PASSWORD (reset link kholne ke baad) -->
+    <div id="tab-reset" class="pad hidden">
+      <p class="small" style="margin-top:0">Naya password set karein.</p>
+      <label class="lbl" for="rsPass1">Naya password (kam se kam 8 characters)</label>
+      <input id="rsPass1" type="password" autocomplete="new-password">
+      <label class="lbl" for="rsPass2">Password dobara likhein</label>
+      <input id="rsPass2" type="password" autocomplete="new-password">
+      <div class="row"><button id="rsBtn">Set new password</button></div>
+      <div id="rsMsg" class="note hidden"></div>
     </div>
 
     <!-- SIGN UP -->
@@ -83,27 +116,42 @@
       <span>Hi, <span id="lbUser"></span></span>
       <span><span id="lbFlag"></span> <span id="lbCountry" class="muted"></span></span>
     </div>
-    <div class="subbar">
-      <span class="subLabel">Open chats:</span>
-      <button data-open-room="1">General</button>
-      <button data-open-room="2">International</button>
-      <button data-open-room="3">Pakistani</button>
-    </div>
-    <div class="pad">
-      <div id="lbAcc" class="muted small" style="margin-bottom:12px"></div>
+    <div class="pad lobbyBody">
       <div id="lbThanks" class="thanks hidden"></div>
-      <div class="lbl" style="margin-top:0">Your bio</div>
-      <textarea id="lbBio" maxlength="200" rows="2" placeholder="Write something about yourself"></textarea>
-      <div class="row start"><button class="light" id="lbSaveBio">Save bio</button></div>
 
-      <div class="row start mt">
-        <button class="light" id="lbSettings">Settings</button>
-        <button class="light" id="lbBugReport">🐞 Report a bug</button>
-        <button class="light" id="lbBugResolver">✅ Bug Resolver</button>
-        <button class="light hidden" id="lbAdmin">Admin panel</button>
+      <div class="setGroup">
+        <div class="sec">Group rooms</div>
+        <div class="tileRow">
+          <button data-open-room="1">General</button>
+          <button data-open-room="2">International</button>
+          <button data-open-room="3">Pakistani</button>
+        </div>
+      </div>
+
+      <div class="setGroup">
+        <div class="sec">Menu</div>
+        <div class="tileRow">
+          <button class="light" id="lbChats">💬 Chats<span id="chatsDot" class="dmDot hidden"></span></button>
+          <button class="light" id="lbSettings">Settings</button>
+          <button class="light" id="lbBugReport">🐞 Report a bug</button>
+          <button class="light" id="lbBugResolver">✅ Bug Resolver</button>
+          <button class="light hidden" id="lbAdmin">Admin panel</button>
+        </div>
+      </div>
+
+      <div class="setGroup">
+        <div class="sec">Your bio</div>
+        <textarea id="lbBio" maxlength="200" rows="2" placeholder="Write something about yourself"></textarea>
+        <div class="row start"><button class="light" id="lbSaveBio">Save bio</button></div>
+      </div>
+
+      <div class="lobbyFoot">
+        <div>
+          <div id="lbAcc" class="muted small"></div>
+          <div class="muted small">Leaving ends a guest identity and it cannot be recovered.</div>
+        </div>
         <button class="light" id="lbLogout">Logout</button>
       </div>
-      <div class="muted small">Leaving ends this guest identity and it cannot be recovered.</div>
     </div>
   </section>
 
@@ -112,7 +160,6 @@
     <div class="bar">
       <span id="rmName"></span>
       <span class="row" style="margin-top:0">
-        <button class="light hidden" id="rmBlock">Block</button>
         <button class="light" id="rmSettings">Settings</button>
         <button class="light" id="rmBack">Back to lobby</button>
       </span>
@@ -127,6 +174,40 @@
     <div class="inputRow">
       <input id="rmInput" maxlength="300" autocomplete="off" placeholder="Type a message...">
       <button id="rmSend">Send</button>
+    </div>
+  </section>
+
+  <!-- CHATS: Telegram-style private chats (Phase 1) -->
+  <section id="s-chats" class="screen card chatsWrap">
+    <div class="bar">
+      <span>Chats</span>
+      <button class="light" id="chatsHome">Back to lobby</button>
+    </div>
+    <div class="chatsCols">
+    <aside class="chatsList">
+      <div class="chatsTop">
+        <input id="chatFind" maxlength="20" autocomplete="off" placeholder="Username search (exact)">
+      </div>
+      <div id="chatFindRes" class="chatFindRes hidden"></div>
+      <div id="chatList" class="chatList"></div>
+    </aside>
+    <div class="chatsMain">
+      <div id="chatEmpty" class="chatEmpty">Chat select karein ya username search karke message shuru karein.</div>
+      <div id="chatPane" class="chatPane hidden">
+        <div class="chatHeadBar">
+          <button class="light small chatBackBtn" id="chatBack">← Chats</button>
+          <div class="chatTitle"><b id="chatName"></b><span id="chatStatus" class="muted small"></span></div>
+          <button class="light small" id="chatBlock">Block</button>
+        </div>
+        <div id="chatReqBar" class="chatReqBar hidden"></div>
+        <div id="chatBody" class="chatBox"></div>
+        <div id="chatEditBar" class="replyBar hidden"><span id="chatEditText"></span><button class="light" id="chatEditX">✕</button></div>
+        <div class="inputRow">
+          <input id="chatInput" maxlength="500" autocomplete="off" placeholder="Message...">
+          <button id="chatSendBtn">Send</button>
+        </div>
+      </div>
+    </div>
     </div>
   </section>
 
@@ -239,6 +320,7 @@
     <div class="tabs">
       <button class="tab on" data-ad-tab="reports">Reports</button>
       <button class="tab" data-ad-tab="users">Users</button>
+      <button class="tab" data-ad-tab="moderation">Moderation</button>
       <button class="tab" data-ad-tab="deletions">Deletions</button>
       <button class="tab" data-ad-tab="bugs">Bugs</button>
     </div>
@@ -265,6 +347,35 @@
         </div>
       </div>
       <div id="ad-bugs" class="hidden"></div>
+      <div id="ad-mod" class="hidden">
+      <section class="mCard">
+        <h3>Take action on a user</h3>
+        <p class="muted small">Enter an exact username to mute, ban or clean up messages.</p>
+        <div class="inline"><input id="actName" maxlength="21" placeholder="Username"><button id="actFind">Find</button></div>
+        <div id="actBox"></div>
+      </section>
+      <section class="mCard">
+        <h3>Muted and banned</h3>
+        <p class="muted small">Lift a restriction from here.</p>
+        <div id="restList" class="mList"></div>
+      </section>
+      <section class="mCard">
+        <h3>Chat settings</h3>
+        <p class="muted small">These apply to all rooms.</p>
+        <label class="lbl" for="ctlSlow">Slow mode</label>
+        <select id="ctlSlow"><option value="0">Off</option><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select>
+        <label class="lbl" for="ctlNotice">Announcement (admin only, leave empty to remove)</label>
+        <textarea id="ctlNotice" maxlength="300" rows="2"></textarea>
+        <div class="row start"><button id="ctlSave">Save settings</button></div>
+      </section>
+      <section class="mCard" id="staffBox">
+        <h3>Moderator team</h3>
+        <p class="muted small">Only admins can add or remove moderators.</p>
+        <div class="inline"><input id="staffName" maxlength="21" placeholder="Username"><button id="staffAdd">Add</button></div>
+        <div id="staffList" class="mList"></div>
+      </section>
+      <details class="mCard wide" id="logBox"><summary>Activity log</summary><div id="logList" class="mList"></div></details>
+      </div>
       <div id="adList"></div>
     </div>
   </section>
@@ -278,6 +389,24 @@
     <div class="sideHead sideRoomsHead">Rooms</div>
     <div id="sideRooms" class="sideRooms"></div>
   </aside>
+</div>
+
+<div class="lp info">
+  <section>
+    <h2>Before you join</h2>
+    <ul>
+      <li>Don’t share your password, address or money details with anyone.</li>
+      <li>If someone bothers you in private, block them. In a room, report the message.</li>
+      <li>Moderators can hide messages, mute people and ban them.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Questions people ask</h2>
+    <dl>
+      <dt>Is an account required?</dt><dd>No. Guest chat works with just a username.</dd>
+      <dt>What if I log out as a guest?</dt><dd>That name and identity are gone for good. Sign up first if you want to keep them.</dd>
+    </dl>
+  </section>
 </div>
 
 <footer class="legal">
