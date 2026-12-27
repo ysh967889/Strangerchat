@@ -1,4 +1,0 @@
-.botOverlay { position: fixed; inset: 0; z-index: 25; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 12px; }
-.botCard { background: #fff; border-radius: 6px; width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; }
-.botSec { font-weight: bold; color: var(--blue2); margin: 14px 0 6px; }
-.botGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
